@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Eclairage_DMX_Console/Eclairage_DMX_Console.vcxproj" Id="2e5b53d6-b6c1-4791-bf2e-4b73d1030af4" />
+</Solution>
