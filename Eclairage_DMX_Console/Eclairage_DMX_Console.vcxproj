@@ -21,7 +21,7 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{2e5b53d6-b6c1-4791-bf2e-4b73d1030af4}</ProjectGuid>
+    <ProjectGuid>{3a59394e-0f9d-4f1a-9675-772fdaa54dab}</ProjectGuid>
     <RootNamespace>EclairageDMXConsole</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -139,12 +139,15 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Eclairage_DMX_Console.cpp" />
+    <ClCompile Include="Lumiere.cpp" />
     <ClCompile Include="PilotageLumiere.cpp" />
+    <ClCompile Include="Eclairage_DMX_Console.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DasHard.h" />
+    <ClInclude Include="Lumiere.h" />
     <ClInclude Include="PilotageLumiere.h" />
+    <ClInclude Include="DasHard.h" />
+    <ClInclude Include="DasHardDmx.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

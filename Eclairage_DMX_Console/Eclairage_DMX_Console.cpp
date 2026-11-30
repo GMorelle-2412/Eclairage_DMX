@@ -1,62 +1,72 @@
-#include <iostream>
-#include <vector>
 #include "PilotageLumiere.h"
+#include "Lumiere.h"
 
-using namespace std;
-
-int main(){
+int main() {
     PilotageLumiere ctl;
-    vector<PilotageLumiere> lumieres;
+	DasHardDmx dmx;
 
-    if (ctl.start() == 1) return 1;
+    dmx.open();
 
-    int nb_dmx = 0;
-    int channel, rouge, vert, bleu, blanc = 0;
-    int choix = 0;
+    std::vector<Lumiere> lumieres;
 
-    cout << "Nombre d'equipement DMX\n>>> ";
-    cin >> nb_dmx;
-    cout << "\n";
-    
-    int pd = 0;
-    for (int i = 0; i < nb_dmx; i++) {
-        pd = (i * 4) + 1;
-        lumieres.push_back(PilotageLumiere(pd));
+    lumieres.push_back(Lumiere(1));
+    lumieres.push_back(Lumiere(5));
+    lumieres.push_back(Lumiere(9));
+
+    while (true)
+    {
+        lumieres[0].setColor(255, 0, 0, 0);
+        lumieres[1].setColor(0, 255, 0, 0);
+        lumieres[2].setColor(0, 0, 255, 0);
+
+        for (int i = 0; i < lumieres.size(); i++)
+        {
+            dmx.setChannel(lumieres[i].getAddress(), lumieres[i].getR());
+            dmx.setChannel(lumieres[i].getAddress() + 1, lumieres[i].getG());
+            dmx.setChannel(lumieres[i].getAddress() + 2, lumieres[i].getB());
+            dmx.setChannel(lumieres[i].getAddress() + 3, lumieres[i].getW());
+        }
+
+        dmx.send();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
-    cout << "\n";
+
+
+    dmx.blackout();
+    dmx.close();
+    /*
+    int channel = 0;
+    int valeur = 0;
+    int addr = 0;
+
+    if (ctl.charge_dmx(dmx) == 1) return 1;
 
     while (true) {
-        cout << "\nChoisire un channel\n>>> ";
+        _fgetchar();
+        cin.ignore();
+        ctl.vide(dmx);
+
+        cout << "Choisire l'adresse\n";
+        cout << ">>> ";
+        cin >> addr;
+        cout << "\n";
+
+        cout << "Choisire un channel\n";
+        cout << ">>> ";
         cin >> channel;
         cout << "\n";
 
-        cout << "Choisire le niveau de rouge\n>>> ";
-        cin >> rouge;
-        cout << "\n";
-
-        cout << "Choisire le niveau de vert\n>>> ";
-        cin >> vert;
-        cout << "\n";
-
-        cout << "Choisire le niveau de bleu\n>>> ";
-        cin >> bleu;
-        cout << "\n";
-
-        cout << "Choisire le niveau de blanc\n>>> ";
-        cin >> blanc;
-        cout << "\n";
-
-        lumieres[channel].set_rgbw(rouge, vert, bleu, blanc);
-
-        for (int i = 0; i < lumieres.size(); i++) {
-            lumieres[i].sauve_channel(lumieres[i].address, lumieres[i].R);
-            lumieres[i].sauve_channel(lumieres[i].address + 1, lumieres[i].G);
-            lumieres[i].sauve_channel(lumieres[i].address + 2, lumieres[i].B);
-            lumieres[i].sauve_channel(lumieres[i].address + 3, lumieres[i].W);
+        cout << "Choisire une valeur en décimal (entre 0 et 255)\n";
+        cout << ">>> ";
+        cin >> valeur;
+        if (valeur < 0 || valeur > 255) {
+            cout << "la valeur en décimal est trop grande";
+            continue;
         }
+        cout << "\n";
 
-        ctl.envoi();
+        ctl.ajout_dmx(channel, valeur, addr, dmx);
     }
-
+    */
     return 0;
 }
