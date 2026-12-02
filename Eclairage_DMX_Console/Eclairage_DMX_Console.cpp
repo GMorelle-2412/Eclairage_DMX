@@ -10,6 +10,7 @@ int main() {
     int g = 0;
     int b = 0;
     int w = 0;
+    int choix = 0;
 
     dmx.open();
 
@@ -25,20 +26,27 @@ int main() {
     //pilotage.push_back(PilotageLumiere(9));
 
     while (true){
+        
+
         cout << "Donner le numero de l'équipement \n";
         cin >> equipement;
+        cout << "\n";
 
         cout << "Valeur de rouge\n";
         cin >> r;
+        cout << "\n";
 
         cout << "Valeur de vert\n";
         cin >> g;
+        cout << "\n";
 
         cout << "Valeur de bleu\n";
         cin >> b;
+        cout << "\n";
 
         cout << "Valeur de blanc\n";
         cin >> w;
+        cout << "\n";
 
         equipement--;
 
