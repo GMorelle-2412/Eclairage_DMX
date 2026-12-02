@@ -1,72 +1,74 @@
 #include "PilotageLumiere.h"
-#include "Lumiere.h"
 
 int main() {
-    PilotageLumiere ctl;
 	DasHardDmx dmx;
+    std::vector<PilotageLumiere> pilotage;
+
+    int nb = 0;
+    int equipement = 0;
+    int r = 0;
+    int g = 0;
+    int b = 0;
+    int w = 0;
 
     dmx.open();
 
-    std::vector<Lumiere> lumieres;
+    cout << "Nb d'équipement : \n";
+    cin >> nb;
 
-    lumieres.push_back(Lumiere(1));
-    lumieres.push_back(Lumiere(5));
-    lumieres.push_back(Lumiere(9));
+    for (int i = 0; i < nb; i++) {
+        int modif = (i * 4) + 1;
+        pilotage.push_back(PilotageLumiere(modif));
+    }
+    //pilotage.push_back(PilotageLumiere(1));
+    //pilotage.push_back(PilotageLumiere(5));
+    //pilotage.push_back(PilotageLumiere(9));
 
-    while (true)
-    {
-        lumieres[0].setColor(255, 0, 0, 0);
-        lumieres[1].setColor(0, 255, 0, 0);
-        lumieres[2].setColor(0, 0, 255, 0);
+    while (true){
+        cout << "Donner le numero de l'équipement \n";
+        cin >> equipement;
 
-        for (int i = 0; i < lumieres.size(); i++)
+        cout << "Valeur de rouge\n";
+        cin >> r;
+
+        cout << "Valeur de vert\n";
+        cin >> g;
+
+        cout << "Valeur de bleu\n";
+        cin >> b;
+
+        cout << "Valeur de blanc\n";
+        cin >> w;
+
+        equipement--;
+
+        pilotage[equipement].setColor(r, g, b, w);
+     
+        //pilotage[0].setColor(255, 0, 0, 0);
+        //pilotage[1].setColor(0, 255, 0, 0);
+        //pilotage[2].setColor(0, 0, 255, 0);
+
+        dmx.setChannel(pilotage[equipement].getAddress(), pilotage[equipement].getR());
+        dmx.setChannel(pilotage[equipement].getAddress() + 1, pilotage[equipement].getG());
+        dmx.setChannel(pilotage[equipement].getAddress() + 2, pilotage[equipement].getB());
+        dmx.setChannel(pilotage[equipement].getAddress() + 3, pilotage[equipement].getW());
+
+        /*for (int i = 0; i < pilotage.size(); i++)
         {
-            dmx.setChannel(lumieres[i].getAddress(), lumieres[i].getR());
-            dmx.setChannel(lumieres[i].getAddress() + 1, lumieres[i].getG());
-            dmx.setChannel(lumieres[i].getAddress() + 2, lumieres[i].getB());
-            dmx.setChannel(lumieres[i].getAddress() + 3, lumieres[i].getW());
-        }
+            dmx.setChannel(pilotage[i].getAddress(), pilotage[i].getR());
+            dmx.setChannel(pilotage[i].getAddress() + 1, pilotage[i].getG());
+            dmx.setChannel(pilotage[i].getAddress() + 2, pilotage[i].getB());
+            dmx.setChannel(pilotage[i].getAddress() + 3, pilotage[i].getW());
+        }*/
 
         dmx.send();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
-    }
 
+        
+    }
 
     dmx.blackout();
     dmx.close();
-    /*
-    int channel = 0;
-    int valeur = 0;
-    int addr = 0;
-
-    if (ctl.charge_dmx(dmx) == 1) return 1;
-
-    while (true) {
-        _fgetchar();
-        cin.ignore();
-        ctl.vide(dmx);
-
-        cout << "Choisire l'adresse\n";
-        cout << ">>> ";
-        cin >> addr;
-        cout << "\n";
-
-        cout << "Choisire un channel\n";
-        cout << ">>> ";
-        cin >> channel;
-        cout << "\n";
-
-        cout << "Choisire une valeur en décimal (entre 0 et 255)\n";
-        cout << ">>> ";
-        cin >> valeur;
-        if (valeur < 0 || valeur > 255) {
-            cout << "la valeur en décimal est trop grande";
-            continue;
-        }
-        cout << "\n";
-
-        ctl.ajout_dmx(channel, valeur, addr, dmx);
-    }
-    */
+    
     return 0;
 }

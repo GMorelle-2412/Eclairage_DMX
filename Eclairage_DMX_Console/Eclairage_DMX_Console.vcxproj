@@ -139,12 +139,10 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Lumiere.cpp" />
     <ClCompile Include="PilotageLumiere.cpp" />
     <ClCompile Include="Eclairage_DMX_Console.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Lumiere.h" />
     <ClInclude Include="PilotageLumiere.h" />
     <ClInclude Include="DasHard.h" />
     <ClInclude Include="DasHardDmx.h" />

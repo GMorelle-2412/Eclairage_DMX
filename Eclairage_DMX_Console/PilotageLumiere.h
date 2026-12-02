@@ -12,13 +12,22 @@ using namespace std;
 
 class PilotageLumiere {
 
-public: 
-	PilotageLumiere();
+	int address;
 
-	int charge_dmx(DasHardDmx &dmx);
-	void ajout_dmx(int channel, int valeur, int addr, DasHardDmx& dmx);
-	void vide(DasHardDmx& dmx);
+	int R;
+	int G;
+	int B;
+	int W;
 
-	~PilotageLumiere();
+public:
+	PilotageLumiere(int address, int R = 0, int G = 0, int B = 0, int W = 0);
+	void setColor(int R = 0, int G = 0, int B = 0, int W = 0);
+	int getAddress();
+	void setAddress(int address);
+
+	int getR() { return R; }
+	int getG() { return G; }
+	int getB() { return B; }
+	int getW() { return W; }
 };
 
