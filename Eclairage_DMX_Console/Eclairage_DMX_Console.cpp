@@ -1,41 +1,54 @@
 #include "PilotageLumiere.h"
-#include <cstdlib>
 
 using namespace std;
 
 //Fonctions set
-void setDefilement(int& autorisation) {
+int setDefilement(int& autorisation) {
     cout << "Voulais vous un defilement (0 = non, 1 = oui)\n";
     cin >> autorisation;
     cout << "\n";
+
+    if (autorisation == 0 || autorisation == 1) return 0;
+ 
+    autorisation = 0;
+    return 1;
 }
 
-void setNbEquipement(int& equipement) {
-    cout << "Donner le numero de l'équipement\n";
+int setNbEquipement(int& equipement) {
+    cout << "Donner le numero de l'équipement cible\n";
     cin >> equipement;
     cout << "\n";
 
+    if (equipement < 1) return 1;
+
     equipement--;
+
+    return 0;
 }
 
-void preSetColor(int& r, int& g, int& b, int& w) {
+int preSetColor(int& r, int& g, int& b, int& w) {
     cout << "Valeur de rouge\n";
     cin >> r;
     cout << "\n";
+    if (r < 0 || r > 255) return 1;
 
     cout << "Valeur de vert\n";
     cin >> g;
     cout << "\n";
+    if (g < 0 || g > 255) return 1;
 
     cout << "Valeur de bleu\n";
     cin >> b;
     cout << "\n";
+    if (b < 0 || b > 255) return 1;
 
     cout << "Valeur de blanc\n";
     cin >> w;
     cout << "\n";
+    if (w < 0 || w > 255) return 1;
+    
+    return 0;
 }
-
 
 //Fonction get
 void getDefilement(int autorisation, char *tab) {
@@ -54,14 +67,18 @@ void getDefilement(int autorisation, char *tab) {
     }
 }
 
-
 //Fonctions injection
-void equipementUnique(int autorisation, int r, int g, int b, int w, DasHardDmx& dmx, vector<PilotageLumiere> pilotage, int &equipement) {
+int equipementUnique(int autorisation, int r, int g, int b, int w, DasHardDmx& dmx, vector<PilotageLumiere> pilotage, int& equipement) {
+    if (setNbEquipement(equipement) == 1) {
+        return 1;
+    }
+
+    if (preSetColor(r, g, b, w) == 1) {
+        return 1;
+    }
+
     //pas de defilement
     if (autorisation == 0) {
-        setNbEquipement(equipement);
-        preSetColor(r, g, b, w);
-
         pilotage[equipement].setColor(r, g, b, w);
 
         dmx.setChannel(pilotage[equipement].getAddress(), pilotage[equipement].getR());
@@ -74,45 +91,63 @@ void equipementUnique(int autorisation, int r, int g, int b, int w, DasHardDmx& 
 
     //defilement
     if (autorisation == 1) {
-        for (int j = 0; j < 4; j++) {
-            for (int i = 0; i < 100; i++) {
-                dmx.setChannel(pilotage[equipement].getAddress() + j, 255 * (i / 100.0));
+        pilotage[equipement].setColor(r, g, b, w);
 
-                dmx.send();
+        int tab[4];
 
-                this_thread::sleep_for(chrono::milliseconds(20));
+        tab[0] = pilotage[equipement].getR();
+        tab[1] = pilotage[equipement].getG();
+        tab[2] = pilotage[equipement].getB();
+        tab[3] = pilotage[equipement].getW();
+          
+        int sauve[4]{ tab[0], tab[1], tab[2], tab[3] };
+
+        for(int i = 0; i < 4; i++) {
+            tab[i] = sauve[i];
+
+
+            for (int j = 0; j < 63; j++) {
+                if (tab[i] + 1 < 63 * 4) tab[i] += 4; else tab[i] = 0;
+           
+                for (int k = 0; k < 4; k++) dmx.setChannel(pilotage[equipement].getAddress() + k, tab[k]);
+
+                dmx.send(); 
             }
-        }
+        }   
     }
+
+    return 0;
 }
 
-void equipementMultible(int autorisation, int r, int g, int b, int w, DasHardDmx& dmx, vector<PilotageLumiere> pilotage, int &equipement, int& nb_equipement, unsigned char* values) {
+int equipementMultible(int autorisation, int r, int g, int b, int w, DasHardDmx& dmx, vector<PilotageLumiere> pilotage, int &equipement, int& nb_equipement) {
     
-    cout << "Donner le premier equipement a modifier\n";
-    cin >> equipement;
-    cout << "\n";
-    
-    equipement--;
+    if (setNbEquipement(equipement) == 1) {
+        return 1;
+    }
 
     cout << "Donner le nombre d'equipement a modifier\n";
     cin >> nb_equipement;
     cout << "\n";
 
+    if (preSetColor(r, g, b, w) == 1) {
+        return 1;
+    }
+
     //pas de defilement
     if (autorisation == 0) {
-        preSetColor(r, g, b, w);
-
         if (int i = 0; i < nb_equipement) {
             pilotage[equipement + i].setColor(r, g, b, w);
         }
 
-        values[0] = pilotage[equipement].getR();
-        values[1] = pilotage[equipement].getG();
-        values[2] = pilotage[equipement].getB();
-        values[3] = pilotage[equipement].getW();
+        unsigned char tab[4];
+
+        tab[0] = pilotage[equipement].getR();
+        tab[1] = pilotage[equipement].getG();
+        tab[2] = pilotage[equipement].getB();
+        tab[3] = pilotage[equipement].getW();
 
         for (int i = 0; i < nb_equipement; i++) {
-            dmx.setChannels(pilotage[equipement + i].getAddress(), values, 4);
+            dmx.setChannels(pilotage[equipement + i].getAddress(), tab, 4);
         }
 
         dmx.send();
@@ -120,48 +155,68 @@ void equipementMultible(int autorisation, int r, int g, int b, int w, DasHardDmx
 
     //defilement
     if (autorisation == 1) {
-        preSetColor(r, g, b, w);
+        if (int i = 0; i < nb_equipement) {
+            pilotage[equipement + i].setColor(r, g, b, w);
+        }
 
-        values[0] = r;
-        values[1] = g;
-        values[2] = b;
-        values[3] = w;
+        unsigned char tab[4];
 
-        int sauve[4]{ r, g, b, w };
+        tab[0] = pilotage[equipement].getR();
+        tab[1] = pilotage[equipement].getG();
+        tab[2] = pilotage[equipement].getB();
+        tab[3] = pilotage[equipement].getW();
+
+        int sauve[4]{ tab[0], tab[1], tab[2], tab[3] };
 
         for (int i = 0; i < 4; i++) {
 
-            values[i] = sauve[i];
+            tab[i] = sauve[i];
 
             for (int k = 0; k < 63; k++) {
-                if (values[i] + 1 < 63 * 4) values[i] += 4;
-                else values[i] = 0;
+                if (tab[i] + 1 < 63 * 4) tab[i] += 4; else tab[i] = 0;
 
-                //sauve channels
-                for (int j = equipement; j < nb_equipement + equipement; j++) dmx.setChannels(pilotage[j].getAddress(), values, 4);
+                for (int j = equipement; j < nb_equipement + equipement; j++) dmx.setChannels(pilotage[j].getAddress(), tab, 4);
 
                 dmx.send();
-
-                //this_thread::sleep_for(chrono::milliseconds(200));
             }
         }
     }
+
+    return 0;
 }
 
-
 //Fonction de modification console
+int init(int nb, vector<PilotageLumiere>& pilotage) {
+    cout << "Nb d'équipement total\n";
+    cout << ">>> ";
+    cin >> nb;
+    cout << "\n";
+
+    system("CLS");
+
+    if (nb == 0) return 1;
+
+    for (int i = 0; i < nb; i++) {
+        int modif = (i * 4) + 1;
+        pilotage.push_back(PilotageLumiere(modif));
+    }
+
+    return 0;
+}
+
 void modifChoix(int& choix, int autorisation) {
     char getdefil[4];
     getDefilement(autorisation, getdefil);
     
     cout << "-----------------------------------------------------\n";
 
-    cout << "Injection :\n";
+    cout << "Injection controler:\n";
     cout << "Modifier un equipement (0)\n";
     cout << "Modifier plusieur equipements (1)\n\n";
 
-    cout << "Option :\n";
-    cout << "Modifier le defilement (2) | etat : " << getdefil << "\n";
+    cout << "Mode :\n";
+    cout << "Defilement (2) | etat : " << getdefil << "\n";
+    cout << "All black (3)\n";
 
     cout << "\n>>> ";
     cin >> choix;
@@ -173,15 +228,14 @@ int main() {
 	DasHardDmx dmx;
     vector<PilotageLumiere> pilotage;
 
-    int nb = 0;
-    int equipement = 0;
     int r = 0;
     int g = 0;
     int b = 0;
     int w = 0;
+    int nb = 0;
     int choix = 0;
     int defil = 0;
-    unsigned char values[4];
+    int equipement = 0;
     
     //Verification DLL + USB
     if (dmx.open() == 0) { 
@@ -190,23 +244,22 @@ int main() {
     }
 
     //Init
-    cout << "Nb d'équipement total\n";
-    cin >> nb;
-    cout << "\n";
-
-    system("CLS");
-
-    for (int i = 0; i < nb; i++) {
-        int modif = (i * 4) + 1;
-        pilotage.push_back(PilotageLumiere(modif));
+    int verifInit = init(nb, pilotage);
+    if (verifInit == 1) {
+        cout << "Il est imposible d'avoir 0 d'équipement\n";
+        
+        while (verifInit == 1){
+            verifInit = init(nb, pilotage);
+        }
     }
-
+    
     while (true){
         modifChoix(choix, defil);
 
         if (choix == 0) equipementUnique(defil, r, g, b, w, dmx, pilotage, equipement);
-        if (choix == 1) equipementMultible(defil, r, g, b, w, dmx, pilotage, equipement, nb, values);
+        if (choix == 1) equipementMultible(defil, r, g, b, w, dmx, pilotage, equipement, nb);
         if (choix == 2) setDefilement(defil);
+        if (choix == 3) dmx.blackout();
 
         system("CLS");
     }
