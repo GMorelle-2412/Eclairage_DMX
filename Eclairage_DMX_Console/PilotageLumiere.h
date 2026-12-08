@@ -6,10 +6,6 @@
 
 #include "DasHardDmx.h"
 
-#define MAX 512
-
-using namespace std;
-
 class PilotageLumiere {
 
 	int address;
@@ -21,13 +17,16 @@ class PilotageLumiere {
 
 public:
 	PilotageLumiere(int address, int R = 0, int G = 0, int B = 0, int W = 0);
+
+	//Fonction set
 	void setColor(int R = 0, int G = 0, int B = 0, int W = 0);
-	int getAddress();
 	void setAddress(int address);
 
-	int getR() { return R; }
-	int getG() { return G; }
-	int getB() { return B; }
-	int getW() { return W; }
+	//Fonction get
+	int getAddress();
+	int getR();
+	int getG();
+	int getB();
+	int getW();
 };
 

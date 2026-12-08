@@ -1,26 +1,29 @@
 #include "PilotageLumiere.h"
 
-PilotageLumiere::PilotageLumiere(int address, int R, int G, int B, int W)
-{
+PilotageLumiere::PilotageLumiere(int address, int R, int G, int B, int W){
 	setAddress(address);
 	setColor(R, G, B, W);
 }
 
 
-void PilotageLumiere::setColor(int R, int G, int B, int W)
-{
+//Fonction set
+void PilotageLumiere::setColor(int R, int G, int B, int W){
 	this->R = R;
 	this->G = G;
 	this->B = B;
 	this->W = W;
 }
 
-int PilotageLumiere::getAddress()
-{
-	return address;
-}
+void PilotageLumiere::setAddress(int address) { this->address = address; }
 
-void PilotageLumiere::setAddress(int address)
-{
-	this->address = address;
-}
+
+//Fonction get
+int PilotageLumiere::getAddress() { return address; }
+
+int PilotageLumiere::getR() { return R; }
+
+int PilotageLumiere::getG() { return G; }
+
+int PilotageLumiere::getB() { return B; }
+
+int PilotageLumiere::getW() { return W; }
