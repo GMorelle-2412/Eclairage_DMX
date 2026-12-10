@@ -1,5 +1,16 @@
-// DasHardDmx.h - Encapsulation de DasHard2006.dll (interface DMX USB)
-//
+//*********************************************************************************************
+//* Programme : DasHardDmx.h                                                  Date : 29/11/2026
+//*--------------------------------------------------------------------------------------------
+//* Dernière mise à jour : 10/12/2026
+//*
+//* Programmeurs : Geoffrey MORELLE                                              Classe : CIEL2
+//*                Baptiste REMOND
+//*--------------------------------------------------------------------------------------------
+//* But : Déclare et définit la classe DasHardDmx, utilisant DasHard2006.dll pour piloter
+//*       la carte DMX USB.
+//* Programmes associés : DasHard.h
+//*********************************************************************************************
+
 // Header-only, C++11, Windows uniquement, sans dependance a Qt/VCL/MFC :
 // utilisable tel quel avec Visual Studio, Qt 6 (MSVC ou MinGW), C++ Builder.
 //
@@ -35,34 +46,53 @@ public:
 
     CommandFn m_cmd = nullptr;
 
-    
-
     // Taille du bloc envoye a la DLL (comme dans le code C++ Builder d'origine).
     // Index 0 = start code (0), index n = canal DMX n.
     static const int BLOCK_SIZE = 512;
 
     unsigned char   m_block[BLOCK_SIZE];
 
+    //---------------------------------------------------------------------------------------------
+    //* Constructeur DasHardDmx : met la trame à 0 et charge la DLL
+    //* Paramètres :
+    //*  - const wchar_t* dllPath : chemin de la DLL
+    //*
+    //* Valeur de retour : aucune (constructeur).
+    //---------------------------------------------------------------------------------------------
     explicit DasHardDmx(const wchar_t* dllPath = L"DasHard2006.dll")
     {
         std::memset(m_block, 0, sizeof(m_block));
         load(dllPath);
     }
 
+    //---------------------------------------------------------------------------------------------
+    //* Destructeur ~DasHardDmx : ferme l'interface et libère la DLL
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : aucune (destructeur).
+    //---------------------------------------------------------------------------------------------
     ~DasHardDmx() { unload(); }
 
     DasHardDmx(const DasHardDmx&) = delete;
     DasHardDmx& operator=(const DasHardDmx&) = delete;
 
     // ---- Chargement de la DLL ------------------------------------------
+
+    //---------------------------------------------------------------------------------------------
+    //* Fonction load : charge la DLL et récupère la fonction DasUsbCommand
+    //* Paramètres :
+    //*  - const wchar_t* dllPath : chemin de la DLL
+    //*
+    //* Valeur de retour : bool, true si la DLL est chargée, false sinon.
+    //---------------------------------------------------------------------------------------------
     bool load(const wchar_t* dllPath = L"DasHard2006.dll")
     {
         if (m_dll) return true;
         m_dll = ::LoadLibraryW(dllPath);
         if (!m_dll) {
             m_lastError = "LoadLibrary a echoue (code " + std::to_string(::GetLastError())
-                        + "). Code 193 = projet compile en 64 bits : utiliser x86/Win32. "
-                          "Code 126 = DasHard2006.dll introuvable.";
+                + "). Code 193 = projet compile en 64 bits : utiliser x86/Win32. "
+                "Code 126 = DasHard2006.dll introuvable.";
             return false;
         }
         m_cmd = reinterpret_cast<CommandFn>(::GetProcAddress(m_dll, "DasUsbCommand"));
@@ -75,13 +105,46 @@ public:
         return true;
     }
 
+    //---------------------------------------------------------------------------------------------
+    //* Fonction isLoaded : indique si la DLL est chargée
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : bool, true si la DLL est chargée, false sinon.
+    //---------------------------------------------------------------------------------------------
     bool isLoaded() const { return m_cmd != nullptr; }
+
+    //---------------------------------------------------------------------------------------------
+    //* Fonction isOpen : indique si l'interface USB est ouverte
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : bool, true si l'interface est ouverte, false sinon.
+    //---------------------------------------------------------------------------------------------
     bool isOpen()   const { return m_open; }
+
+    //---------------------------------------------------------------------------------------------
+    //* Fonction version : renvoie la version de la DLL
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : int, la version lue par open(), 0 avant cet appel.
+    //---------------------------------------------------------------------------------------------
     int  version()  const { return m_version; }
+
+    //---------------------------------------------------------------------------------------------
+    //* Fonction lastError : renvoie le dernier message d'erreur
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : const std::string&, le message (vide si aucune erreur).
+    //---------------------------------------------------------------------------------------------
     const std::string& lastError() const { return m_lastError; }
 
     // ---- Connexion a l'interface USB -----------------------------------
-    // Retourne true si l'interface est connectee.
+
+    //---------------------------------------------------------------------------------------------
+    //* Fonction open : initialise la DLL et ouvre l'interface USB
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : bool, true si l'interface est connectée, false sinon.
+    //---------------------------------------------------------------------------------------------
     bool open()
     {
         std::lock_guard<std::mutex> lock(m_mutex);
@@ -99,6 +162,12 @@ public:
         return false;
     }
 
+    //---------------------------------------------------------------------------------------------
+    //* Fonction close : ferme l'interface USB
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : aucune (void).
+    //---------------------------------------------------------------------------------------------
     void close()
     {
         std::lock_guard<std::mutex> lock(m_mutex);
@@ -111,6 +180,15 @@ public:
 
     // ---- Trame DMX ------------------------------------------------------
     // channel : 1..BLOCK_SIZE-1 (l'index 0 est le start code, non modifiable ici)
+
+    //---------------------------------------------------------------------------------------------
+    //* Fonction setChannel : modifie la valeur d'un canal dans la trame
+    //* Paramètres :
+    //*  - int channel : numéro du canal (1 à 511)
+    //*  - unsigned char value : valeur du canal (0 à 255)
+    //*
+    //* Valeur de retour : bool, true si le canal est valide, false sinon.
+    //---------------------------------------------------------------------------------------------
     bool setChannel(int channel, unsigned char value)
     {
         if (channel < 1 || channel >= BLOCK_SIZE) return false;
@@ -119,6 +197,13 @@ public:
         return true;
     }
 
+    //---------------------------------------------------------------------------------------------
+    //* Fonction channel : lit la valeur d'un canal dans la trame
+    //* Paramètres :
+    //*  - int channel : numéro du canal (1 à 511)
+    //*
+    //* Valeur de retour : unsigned char, la valeur du canal, 0 si le canal est invalide.
+    //---------------------------------------------------------------------------------------------
     unsigned char channel(int channel) const
     {
         if (channel < 1 || channel >= BLOCK_SIZE) return 0;
@@ -126,7 +211,15 @@ public:
         return m_block[channel - 1];
     }
 
-    // Ecrit plusieurs canaux consecutifs a partir de firstChannel.
+    //---------------------------------------------------------------------------------------------
+    //* Fonction setChannels : écrit plusieurs canaux consécutifs dans la trame
+    //* Paramètres :
+    //*  - int firstChannel : premier canal à écrire
+    //*  - const unsigned char* values : tableau des valeurs
+    //*  - int count : nombre de canaux à écrire
+    //*
+    //* Valeur de retour : bool, true si l'écriture est faite, false si un paramètre est invalide.
+    //---------------------------------------------------------------------------------------------
     bool setChannels(int firstChannel, const unsigned char* values, int count)
     {
         if (!values || firstChannel < 1 || count < 0 || firstChannel + count > BLOCK_SIZE)
@@ -136,14 +229,24 @@ public:
         return true;
     }
 
-    // Met tous les canaux a 0 (n'envoie rien : appeler send() ensuite).
+    //---------------------------------------------------------------------------------------------
+    //* Fonction clear : met tous les canaux à 0 sans envoyer la trame
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : aucune (void).
+    //---------------------------------------------------------------------------------------------
     void clear()
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         std::memset(m_block, 0, sizeof(m_block));
     }
 
-    // Envoie la trame courante. A appeler regulierement (QTimer, SetTimer, thread...).
+    //---------------------------------------------------------------------------------------------
+    //* Fonction send : envoie la trame courante à l'interface
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : bool, true si l'envoi réussit, false sinon.
+    //---------------------------------------------------------------------------------------------
     bool send()
     {
         std::lock_guard<std::mutex> lock(m_mutex);
@@ -151,14 +254,27 @@ public:
         return m_cmd(DHC_DMXOUT, BLOCK_SIZE, m_block) > 0;
     }
 
-    // Tout a 0 et envoi immediat.
+    //---------------------------------------------------------------------------------------------
+    //* Fonction blackout : met tous les canaux à 0 et envoie la trame
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : bool, true si l'envoi réussit, false sinon.
+    //---------------------------------------------------------------------------------------------
     bool blackout()
     {
         clear();
         return send();
     }
 
-    // Acces direct a la commande DLL pour les autres DHC_* (PORTREAD, SERIAL...).
+    //---------------------------------------------------------------------------------------------
+    //* Fonction command : envoie directement une commande DHC_* à la DLL
+    //* Paramètres :
+    //*  - int cmd : code de la commande
+    //*  - int param : paramètre de la commande
+    //*  - unsigned char* data : données de la commande
+    //*
+    //* Valeur de retour : int, la réponse de la DLL, DHE_ERROR_NOTOPEN si elle n'est pas chargée.
+    //---------------------------------------------------------------------------------------------
     int command(int cmd, int param, unsigned char* data)
     {
         std::lock_guard<std::mutex> lock(m_mutex);
@@ -166,6 +282,12 @@ public:
     }
 
 private:
+    //---------------------------------------------------------------------------------------------
+    //* Fonction unload : ferme l'interface et décharge la DLL
+    //* Paramètres : aucun
+    //*
+    //* Valeur de retour : aucune (void).
+    //---------------------------------------------------------------------------------------------
     void unload()
     {
         close();
@@ -176,13 +298,11 @@ private:
         m_cmd = nullptr;
     }
 
-    
-
-    HMODULE         m_dll     = nullptr;
-    bool            m_open    = false;
+    HMODULE         m_dll = nullptr;
+    bool            m_open = false;
     int             m_version = 0;
     std::string     m_lastError;
-    
+
     mutable std::mutex m_mutex;
 };
 

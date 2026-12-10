@@ -1,3 +1,15 @@
+//*********************************************************************************************
+//* Programme : DasHard.h                                                  Date : 29/11/2026
+//*--------------------------------------------------------------------------------------------
+//* Dernière mise à jour : 10/12/2026
+//*
+//* Programmeurs : Geoffrey MORELLE                                              Classe : CIEL2
+//*                Baptiste REMOND
+//*--------------------------------------------------------------------------------------------
+//* But : Déclare et définit la classe DasHard, qui défini les command de DasHard2006.dll 
+//*		  pour piloter la carte DMX USB.
+//* Programmes associés : DasHard2006.dll
+//*********************************************************************************************
 
 #ifndef DASHARD_H
 #define DASHARD_H

@@ -1,3 +1,15 @@
+//*********************************************************************************************
+//* Programme : PilotageLumiere.h                                             Date : 29/11/2026
+//*--------------------------------------------------------------------------------------------
+//* Dernière mise à jour : 10/12/2026
+//*
+//* Programmeurs : Geoffrey MORELLE                                              Classe : CIEL2
+//*                Baptiste REMOND
+//*--------------------------------------------------------------------------------------------
+//* But : Déclare la classe PilotageLumiere, qui mémorise l'adresse DMX et la couleur d'un
+//*       projecteur, et permet de les lire ou de les modifier.
+//* Programmes associés : DasHardDmx.h
+//*********************************************************************************************
 #pragma once
 
 #include <chrono>
